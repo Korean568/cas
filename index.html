@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CLKKY ADMIN STUDIO</title>
+<meta name="description" content="CLKKY ADMIN STUDIO — the security team that guards TRIBE.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#070b12;--panel:#0e1521;--line:#1d2a3c;--text:#eef3f8;--muted:#9aa9ba;--accent:#3ad29f;--warn:#ffb547;--bad:#ff5d5d;--r:16px;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 var(--font);word-break:keep-all;overflow-wrap:break-word;
+  background-image:radial-gradient(900px 500px at 10% -10%,#0f3a2c66,transparent 60%),radial-gradient(800px 500px at 100% 0%,#13284866,transparent 60%)}
+a{color:var(--accent)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 18px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 0}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:.14em;font-size:13px;color:var(--muted);text-decoration:none}
+.brand svg{width:30px;height:30px}
+.lang{display:inline-flex;padding:3px;border:1px solid var(--line);border-radius:999px}
+.lang button{border:0;background:none;color:var(--muted);font:700 14px var(--font);padding:8px 13px;border-radius:999px;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--text);color:#08101a}
+.hero{padding:40px 0 20px}
+.kicker{margin:0;color:var(--accent);font-weight:900;letter-spacing:.4em;font-size:13px}
+h1{margin:10px 0 0;font-size:clamp(40px,9vw,88px);line-height:.95;font-weight:900;letter-spacing:.01em}
+.lead{margin:16px 0 0;max-width:640px;font-size:clamp(16px,2vw,19px);color:var(--muted)}
+section{margin:44px 0}
+h2{margin:0 0 14px;font-size:14px;font-weight:900;letter-spacing:.16em;color:var(--muted);text-transform:uppercase;display:flex;align-items:center;gap:10px}
+h2::after{content:"";flex:1;height:1px;background:var(--line)}
+.status{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:24px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel)}
+.dot{width:64px;height:64px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:30px;background:#3ad29f22;border:2px solid var(--accent)}
+.status.warn .dot{background:#ffb54722;border-color:var(--warn)}
+.status.wait .dot{background:#9aa9ba22;border-color:var(--muted)}
+.big{font-size:clamp(24px,4vw,34px);font-weight:900;line-height:1.2}
+.small{color:var(--muted);font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.card{padding:20px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel)}
+.card .ic{font-size:30px}
+.card h3{margin:8px 0 6px;font-size:19px}
+.card p{margin:0;color:var(--muted);font-size:15px}
+.team{padding:24px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel)}
+.team ul{margin:12px 0 0;padding-left:20px;color:var(--muted)}
+.team li{margin:4px 0}
+footer{padding:30px 0 50px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);margin-top:50px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 4 7v8c0 7.5 5.1 13.4 12 15 6.9-1.6 12-7.5 12-15V7z" fill="#3ad29f"/><path d="m10.5 16 4 4 7-8" fill="none" stroke="#07120d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>CLKKY ADMIN STUDIO</span></a>
+    <div class="lang" role="group" aria-label="Language"><button data-l="ko">한국어</button><button data-l="en">English</button></div>
+  </header>
+
+  <div class="hero">
+    <p class="kicker">CAS</p>
+    <h1>CLKKY<br>ADMIN STUDIO</h1>
+    <p class="lead" data-t="lead"></p>
+  </div>
+
+  <section>
+    <h2 data-t="statusH"></h2>
+    <div class="status wait" id="status">
+      <div class="dot" id="dot">⏳</div>
+      <div><div class="big" id="big" data-t="loading"></div><div class="small" id="when"></div></div>
+    </div>
+    <p class="small" data-t="statusNote"></p>
+  </section>
+
+  <section>
+    <h2 data-t="madeH"></h2>
+    <div class="cards">
+      <div class="card"><div class="ic">🛡</div><h3 data-t="shieldT"></h3><p data-t="shieldP"></p></div>
+      <div class="card"><div class="ic">☑</div><h3 data-t="gateT"></h3><p data-t="gateP"></p></div>
+      <div class="card"><div class="ic">🔭</div><h3 data-t="outT"></h3><p data-t="outP"></p></div>
+      <div class="card"><div class="ic">🔍</div><h3 data-t="scanT"></h3><p data-t="scanP"></p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2 data-t="teamH"></h2>
+    <div class="team">
+      <p style="margin:0" data-t="teamP"></p>
+      <ul><li data-t="job1"></li><li data-t="job2"></li><li data-t="job3"></li></ul>
+    </div>
+  </section>
+
+  <footer><span data-t="foot"></span> · <a href="https://github.com/Korean568/tribe-shield">GitHub · tribe-shield</a></footer>
+</div>
+<script>
+(function () {
+  var T = {
+    ko: {
+      lead: "TRIBE와 CLKKY STUDIO 게임을 해킹에서 지키는 보안 · 관리 팀이에요.",
+      statusH: "보안 현황", loading: "확인하는 중…",
+      safe: "TRIBE {n}곳 모두 안전해요", warn: "{n}곳 중 {s}곳 안전 · 고치는 중이에요", wait: "지금은 현황을 불러올 수 없어요",
+      when: "마지막 검사 기록: {t}", statusNote: "사이트를 밖에서 6분마다 살펴봐요. 해커에게 힌트가 되지 않게 어느 곳에 무슨 문제가 있는지는 보여 주지 않아요.",
+      madeH: "만든 것",
+      shieldT: "TRIBE 방패", shieldP: "사이트 입구에서 해킹 요청을 막아요. 해킹 도구, 숨은 파일 찾기, 공격 글, 너무 잦은 요청을 걸러요.",
+      gateT: "해커가 아닙니다", gateP: "처음 들어온 브라우저를 몇 초 살펴보는 체크박스예요. 파일이나 개인 정보는 보지 않아요.",
+      outT: "바깥 검사", outP: "TRIBE 12곳을 1분마다 2곳씩 밖에서 찔러 봐요. 문제가 생기면 바로 관리자에게 알려요.",
+      scanT: "코드 검사", scanP: "코드가 바뀔 때마다, 그리고 하루에 한 번 TRIBE 코드를 훑어 구멍을 찾아요.",
+      teamH: "팀 소개", teamP: "CLKKY ADMIN STUDIO는 CLKKY STUDIO와 함께 일하는 보안 · 관리 팀이에요. CLKKY STUDIO가 게임과 사이트를 만들면, 우리는 그걸 지켜요.",
+      job1: "해킹을 막는 프로그램을 만들고 고쳐요", job2: "TRIBE 사이트를 늘 살펴보고 문제를 찾아요", job3: "찾은 문제를 관리자에게 알리고 함께 고쳐요",
+      foot: "© CLKKY ADMIN STUDIO"
+    },
+    en: {
+      lead: "The security and admin team that keeps TRIBE and CLKKY STUDIO games safe from hackers.",
+      statusH: "Security status", loading: "Checking…",
+      safe: "All {n} TRIBE sites are safe", warn: "{s} of {n} sites safe · we're fixing it", wait: "Status isn't available right now",
+      when: "Last check record: {t}", statusNote: "We look at the sites from outside every 6 minutes. To give hackers no hints, we don't show which site has what problem.",
+      madeH: "What we built",
+      shieldT: "TRIBE Shield", shieldP: "Blocks hacking requests at the front door: hacking tools, hidden-file hunting, attack text and too many requests.",
+      gateT: "I'm not a hacker", gateP: "A checkbox that looks at a new browser for a few seconds. It never looks at your files or personal info.",
+      outT: "Outside check", outP: "Pokes all 12 TRIBE sites from outside, 2 every minute, and tells the admins right away if something is wrong.",
+      scanT: "Code check", scanP: "Scans TRIBE's code for holes every time it changes, and once a day.",
+      teamH: "About the team", teamP: "CLKKY ADMIN STUDIO is the security and admin team working with CLKKY STUDIO. CLKKY STUDIO builds the games and sites — we keep them safe.",
+      job1: "Build and improve programs that stop hackers", job2: "Keep watching the TRIBE sites for problems", job3: "Tell the admins what we find and fix it together",
+      foot: "© CLKKY ADMIN STUDIO"
+    }
+  };
+  var KEY = "cas.lang", lang, data = null;
+  // 직접 고른 말 → 없으면 영어 (TRIBE 와 같은 규칙)
+  try { lang = new URLSearchParams(location.search).get("lang") || localStorage.getItem(KEY); } catch (e) {}
+  if (!T[lang]) lang = "en";
+  function t(k, v) { var s = T[lang][k] || T.en[k] || ""; for (var x in v || {}) s = s.split("{" + x + "}").join(v[x]); return s; }
+  function draw() {
+    document.documentElement.lang = lang;
+    document.querySelectorAll("[data-t]").forEach(function (el) { el.textContent = t(el.dataset.t); });
+    document.querySelectorAll(".lang button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.l === lang); });
+    var box = document.getElementById("status"), big = document.getElementById("big"), dot = document.getElementById("dot"), when = document.getElementById("when");
+    if (!data) { box.className = "status wait"; dot.textContent = "⏳"; when.textContent = ""; if (data === false) big.textContent = t("wait"); return; }
+    var ok = data.곳 > 0 && data.안전 === data.곳;
+    box.className = "status" + (ok ? "" : " warn"); dot.textContent = ok ? "✅" : "🛠";
+    big.textContent = ok ? t("safe", { n: data.곳 }) : t("warn", { n: data.곳, s: data.안전 });
+    when.textContent = data.마지막 ? t("when", { t: new Date(data.마지막).toLocaleString(lang === "ko" ? "ko-KR" : "en-US") }) : "";
+  }
+  document.querySelectorAll(".lang button").forEach(function (b) {
+    b.onclick = function () { lang = b.dataset.l; try { localStorage.setItem(KEY, lang); } catch (e) {} draw(); };
+  });
+  function load() {
+    fetch("https://tribeblog.pages.dev/api/shield/status").then(function (r) { return r.ok ? r.json() : Promise.reject(); })
+      .then(function (d) { data = d && d.곳 ? d : false; draw(); }, function () { data = false; draw(); });
+  }
+  draw(); load(); setInterval(load, 120000);
+})();
+</script>
+</body>
+</html>
