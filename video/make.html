@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>C.A.S. 소개 영상 만들기</title>
+<style>body{margin:0;background:#111;color:#eee;font:15px system-ui,sans-serif;padding:14px}canvas{width:100%;max-width:960px;display:block;background:#000}button{font:700 15px system-ui;padding:8px 14px;margin:8px 6px 8px 0}#log{white-space:pre-wrap;font-family:Consolas,monospace;font-size:13px}#gl{position:absolute;left:-9999px}</style>
+</head><body>
+<canvas id="out" width="1280" height="720"></canvas>
+<button id="play">▶ 미리 보기</button><button id="rec">⏺ mp4 만들기</button><input id="seek" type="range" min="0" max="30" step="0.05" value="0" style="width:420px"><span id="tt">0.00</span>
+<div id="log"></div>
+<div id="gl"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="node_modules/mp4-muxer/build/mp4-muxer.js"></script>
+<script>var _ab = document.body.appendChild; document.body.appendChild = function (n) { return n.tagName === "CANVAS" ? document.getElementById("gl").appendChild(n) : _ab.call(document.body, n); };</script>
+<script src="intro.js"></script>
+<script src="sound.js"></script>
+<script>
+var S = window.CAS_INTRO, out = document.getElementById("out"), g = out.getContext("2d"), logo = new Image(), FPS = 30;
+logo.src = "../logo-wide.png";
+function log(m) { document.getElementById("log").textContent += m + "\n"; }
+function draw(t) {
+  var k = S.frame(t);
+  g.globalAlpha = 1; g.drawImage(S.canvas, 0, 0, 1280, 720);
+  if (k.dark) { g.fillStyle = "rgba(4,6,12," + k.dark + ")"; g.fillRect(0, 0, 1280, 720); }
+  if (k.logo && logo.complete) { var w = 640 * (0.92 + 0.08 * k.logo), h = w * logo.height / logo.width; g.globalAlpha = k.logo; g.drawImage(logo, 640 - w / 2, 360 - h / 2, w, h); g.globalAlpha = 1; }
+  if (k.fade < 1) { g.fillStyle = "rgba(0,0,0," + (1 - k.fade) + ")"; g.fillRect(0, 0, 1280, 720); }
+  document.getElementById("tt").textContent = t.toFixed(2);
+}
+window.__draw = draw;
+document.getElementById("seek").oninput = function () { draw(+this.value); };
+var playing = null;
+document.getElementById("play").onclick = async function () {
+  if (playing) { playing.stop(); playing = null; return; }
+  var buf = await casSound(), ac = new AudioContext(), src = ac.createBufferSource(); src.buffer = buf; src.connect(ac.destination);
+  var t0 = ac.currentTime + 0.1; src.start(t0); playing = src;
+  (function loop() { if (playing !== src) return; var t = ac.currentTime - t0; if (t > S.END) { playing = null; return; } draw(Math.max(0, t)); requestAnimationFrame(loop); })();
+};
+async function makeMp4() {
+  log("소리 만드는 중…");
+  var audio = await casSound();
+  var aCodec = null;
+  for (var c of [{ codec: "mp4a.40.2", m: "aac" }, { codec: "opus", m: "opus" }]) {
+    var sup = await AudioEncoder.isConfigSupported({ codec: c.codec, sampleRate: 48000, numberOfChannels: 2, bitrate: 160000 }).catch(function () { return {}; });
+    if (sup.supported) { aCodec = c; break; }
+  }
+  var vCfg = null;
+  for (var vc of ["avc1.640028", "avc1.4d0028", "avc1.42001f"]) {
+    var cfg = { codec: vc, width: 1280, height: 720, bitrate: 2200000, framerate: FPS };
+    var s2 = await VideoEncoder.isConfigSupported(cfg).catch(function () { return {}; });
+    if (s2.supported) { vCfg = cfg; break; }
+  }
+  log("영상 " + (vCfg && vCfg.codec) + " · 소리 " + (aCodec && aCodec.codec));
+  var muxer = new Mp4Muxer.Muxer({ target: new Mp4Muxer.ArrayBufferTarget(), fastStart: "in-memory",
+    video: { codec: "avc", width: 1280, height: 720, frameRate: FPS }, audio: aCodec ? { codec: aCodec.m, sampleRate: 48000, numberOfChannels: 2 } : undefined });
+  var venc = new VideoEncoder({ output: function (ch, meta) { muxer.addVideoChunk(ch, meta); }, error: function (e) { log("영상 오류 " + e.message); } });
+  venc.configure(vCfg);
+  var total = Math.round(S.END * FPS);
+  for (var i = 0; i < total; i++) {
+    draw(i / FPS);
+    var f = new VideoFrame(out, { timestamp: Math.round(i * 1e6 / FPS), duration: Math.round(1e6 / FPS) });
+    venc.encode(f, { keyFrame: i % 60 === 0 }); f.close();
+    while (venc.encodeQueueSize > 8) await new Promise(function (r) { setTimeout(r, 5); });
+    if (i % 90 === 0) { log("그림 " + i + "/" + total); await new Promise(function (r) { setTimeout(r, 0); }); }
+  }
+  await venc.flush();
+  if (aCodec) {
+    var aenc = new AudioEncoder({ output: function (ch, meta) { muxer.addAudioChunk(ch, meta); }, error: function (e) { log("소리 오류 " + e.message); } });
+    aenc.configure({ codec: aCodec.codec, sampleRate: 48000, numberOfChannels: 2, bitrate: 160000 });
+    var L = audio.getChannelData(0), R = audio.getChannelData(1), STEP = 1024;
+    for (var p = 0; p < audio.length; p += STEP) {
+      var n = Math.min(STEP, audio.length - p), d = new Float32Array(n * 2);
+      d.set(L.subarray(p, p + n), 0); d.set(R.subarray(p, p + n), n);
+      var ad = new AudioData({ format: "f32-planar", sampleRate: 48000, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round(p * 1e6 / 48000), data: d });
+      aenc.encode(ad); ad.close();
+    }
+    await aenc.flush();
+  }
+  muxer.finalize();
+  var buf = muxer.target.buffer;
+  var r = await fetch("/save?name=intro.mp4", { method: "POST", body: buf });
+  log("저장: " + (await r.text()) + " 바이트");
+  return buf.byteLength;
+}
+document.getElementById("rec").onclick = function () { makeMp4().catch(function (e) { log("❌ " + e.message); }); };
+window.__make = makeMp4;
+logo.onload = function () { draw(0); };
+</script>
+</body></html>

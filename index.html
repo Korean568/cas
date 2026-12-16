@@ -44,6 +44,9 @@ h2::after{content:"";flex:1;height:1px;background:var(--line)}
 .team{padding:24px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel)}
 .team ul{margin:12px 0 0;padding-left:20px;color:var(--muted)}
 .team li{margin:4px 0}
+.vid{position:relative;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:#000}
+.vid video{display:block;width:100%;aspect-ratio:16/9;background:#000}
+.cap{position:absolute;left:50%;bottom:58px;transform:translateX(-50%);max-width:88%;padding:6px 14px;border-radius:10px;background:rgba(0,0,0,.66);color:#fff;font-weight:800;font-size:clamp(14px,2.2vw,22px);text-align:center;pointer-events:none}
 footer{padding:30px 0 50px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);margin-top:50px}
 </style>
 </head>
@@ -59,6 +62,11 @@ footer{padding:30px 0 50px;color:var(--muted);font-size:13px;border-top:1px soli
     <h1><img class="logo" src="logo-wide.png" alt="CLKKY ADMIN STUDIO" width="817" height="277"></h1>
     <p class="lead" data-t="lead"></p>
   </div>
+
+  <section>
+    <h2 data-t="vidH"></h2>
+    <div class="vid"><video id="vid" src="intro.mp4" poster="intro-poster.png" controls playsinline preload="metadata"></video><div class="cap" id="cap" hidden></div></div>
+  </section>
 
   <section>
     <h2 data-t="statusH"></h2>
@@ -128,15 +136,28 @@ footer{padding:30px 0 50px;color:var(--muted);font-size:13px;border-top:1px soli
     pt: {"lead": "A equipe de segurança e administração que protege o TRIBE e os jogos da CLKKY STUDIO contra hackers.", "statusH": "Status de segurança", "loading": "Verificando…", "safe": "Todos os {n} sites do TRIBE estão seguros", "warn": "{s} de {n} sites seguros · estamos consertando", "wait": "O status não está disponível agora", "when": "Última verificação registrada: {t}", "statusNote": "Verificamos os sites por fora a cada 6 minutos. Para não dar pistas a hackers, não mostramos qual site tem qual problema.", "madeH": "O que construímos", "shieldT": "Escudo TRIBE", "shieldP": "Bloqueia pedidos de hackers logo na entrada: ferramentas de hacking, busca de arquivos escondidos, texto de ataque e pedidos demais.", "gateT": "Não sou um hacker", "gateP": "Uma caixa de seleção que observa um navegador novo por alguns segundos. Nunca olha seus arquivos nem dados pessoais.", "outT": "Verificação externa", "outP": "Testa os 12 sites do TRIBE por fora, 2 por minuto, e avisa os admins na hora se algo estiver errado.", "scanT": "Verificação de código", "scanP": "Procura falhas no código do TRIBE a cada mudança e uma vez por dia.", "teamH": "Sobre a equipe", "teamP": "A CLKKY ADMIN STUDIO é a equipe de segurança e administração que trabalha com a CLKKY STUDIO. A CLKKY STUDIO cria os jogos e sites — nós os protegemos.", "job1": "Criar e melhorar programas que barram hackers", "job2": "Vigiar os sites do TRIBE o tempo todo", "job3": "Avisar os admins sobre o que encontramos e consertar juntos", "foot": "© CLKKY ADMIN STUDIO"},
     ar: {"lead": "فريق الأمن والإدارة الذي يحمي TRIBE وألعاب CLKKY STUDIO من المخترقين.", "statusH": "حالة الأمان", "loading": "جارٍ التحقق…", "safe": "جميع مواقع TRIBE الـ {n} آمنة", "warn": "{s} من {n} مواقع آمنة · نعمل على الإصلاح", "wait": "لا يمكن عرض الحالة الآن", "when": "آخر سجل فحص: {t}", "statusNote": "نفحص المواقع من الخارج كل 6 دقائق. حتى لا نعطي المخترقين أي تلميح، لا نعرض أي موقع فيه أي مشكلة.", "madeH": "ما صنعناه", "shieldT": "درع TRIBE", "shieldP": "يوقف طلبات الاختراق عند المدخل: أدوات الاختراق، والبحث عن الملفات المخفية، ونصوص الهجوم، والطلبات الكثيرة جدًا.", "gateT": "لست مخترقًا", "gateP": "مربع اختيار يفحص المتصفح الجديد لبضع ثوانٍ. لا ينظر أبدًا إلى ملفاتك أو معلوماتك الشخصية.", "outT": "الفحص الخارجي", "outP": "يفحص مواقع TRIBE الـ 12 من الخارج، موقعين كل دقيقة، ويخبر المشرفين فورًا إذا ظهرت مشكلة.", "scanT": "فحص الكود", "scanP": "يفحص كود TRIBE بحثًا عن الثغرات عند كل تغيير ومرة كل يوم.", "teamH": "عن الفريق", "teamP": "CLKKY ADMIN STUDIO هو فريق الأمن والإدارة الذي يعمل مع CLKKY STUDIO. يصنع CLKKY STUDIO الألعاب والمواقع، ونحن نحميها.", "job1": "نصنع ونحسّن برامج توقف المخترقين", "job2": "نراقب مواقع TRIBE باستمرار بحثًا عن المشكلات", "job3": "نخبر المشرفين بما نجده ونصلحه معًا", "foot": "© CLKKY ADMIN STUDIO"}
   };
+  // 🎬 소개 영상 자막 (영상 안에는 글자가 없고, 고른 말로 여기서 띄운다) — 원본 video/story.js
+  var C = {"ko": {"vidH": "소개 영상", "c0": "여기는 TRIBE. 오늘도 평화로운 저녁…", "c1": "앗! 해커들이 나타났다!", "c2": "🛡 TRIBE 방패 — 해킹 공격을 입구에서 막아요", "c3": "☑ 해커가 아닙니다 — 수상한 방문자를 걸러요", "c4": "🔭 바깥 검사 — 1분마다 TRIBE를 살펴봐요", "c5": "🔍 코드 검사 — 코드 속 구멍을 찾아 고쳐요", "c6": "해커들은 도망쳤어요!", "c7": "C.A.S. — TRIBE를 지키는 팀"}, "en": {"vidH": "Intro video", "c0": "This is TRIBE. Another peaceful evening…", "c1": "Uh-oh! Hackers have shown up!", "c2": "🛡 TRIBE Shield — stops hacking attacks at the door", "c3": "☑ I'm not a hacker — filters out suspicious visitors", "c4": "🔭 Outside check — looks over TRIBE every minute", "c5": "🔍 Code check — finds holes in the code and fixes them", "c6": "The hackers ran away!", "c7": "C.A.S. — the team that guards TRIBE"}, "ja": {"vidH": "紹介動画", "c0": "ここは TRIBE。今日も平和な夕方…", "c1": "あっ！ハッカーが現れた！", "c2": "🛡 TRIBE シールド — ハッキング攻撃を入口で止めます", "c3": "☑ ハッカーではありません — あやしい訪問者をはじきます", "c4": "🔭 外部検査 — 1分ごとに TRIBE を見守ります", "c5": "🔍 コード検査 — コードの穴を見つけて直します", "c6": "ハッカーは逃げていきました！", "c7": "C.A.S. — TRIBE を守るチーム"}, "zh": {"vidH": "介绍视频", "c0": "这里是 TRIBE。又是一个平静的傍晚…", "c1": "啊！黑客出现了！", "c2": "🛡 TRIBE 盾牌 — 在入口挡住黑客攻击", "c3": "☑ 我不是黑客 — 过滤可疑的访客", "c4": "🔭 外部检查 — 每分钟检查一次 TRIBE", "c5": "🔍 代码检查 — 找出代码中的漏洞并修好", "c6": "黑客们逃走了！", "c7": "C.A.S. — 守护 TRIBE 的团队"}, "fr": {"vidH": "Vidéo de présentation", "c0": "Voici TRIBE. Encore une soirée paisible…", "c1": "Oh non ! Des pirates arrivent !", "c2": "🛡 Bouclier TRIBE — arrête les attaques à l'entrée", "c3": "☑ Je ne suis pas un pirate — filtre les visiteurs suspects", "c4": "🔭 Contrôle externe — surveille TRIBE chaque minute", "c5": "🔍 Contrôle du code — trouve et répare les failles", "c6": "Les pirates se sont enfuis !", "c7": "C.A.S. — l'équipe qui protège TRIBE"}, "de": {"vidH": "Vorstellungsvideo", "c0": "Das ist TRIBE. Wieder ein friedlicher Abend …", "c1": "Oh nein! Hacker tauchen auf!", "c2": "🛡 TRIBE-Schild — stoppt Hacker-Angriffe am Eingang", "c3": "☑ Ich bin kein Hacker — filtert verdächtige Besucher", "c4": "🔭 Außenprüfung — schaut jede Minute nach TRIBE", "c5": "🔍 Code-Prüfung — findet Lücken im Code und repariert sie", "c6": "Die Hacker sind geflohen!", "c7": "C.A.S. — das Team, das TRIBE beschützt"}, "ru": {"vidH": "Видео о нас", "c0": "Это TRIBE. Ещё один спокойный вечер…", "c1": "Ой! Появились хакеры!", "c2": "🛡 Щит TRIBE — останавливает атаки на входе", "c3": "☑ Я не хакер — отсеивает подозрительных гостей", "c4": "🔭 Внешняя проверка — каждую минуту осматривает TRIBE", "c5": "🔍 Проверка кода — находит дыры в коде и чинит их", "c6": "Хакеры сбежали!", "c7": "C.A.S. — команда, которая защищает TRIBE"}, "pt": {"vidH": "Vídeo de apresentação", "c0": "Este é o TRIBE. Mais um fim de tarde tranquilo…", "c1": "Opa! Hackers apareceram!", "c2": "🛡 Escudo TRIBE — barra ataques de hackers na entrada", "c3": "☑ Não sou um hacker — filtra visitantes suspeitos", "c4": "🔭 Verificação externa — vigia o TRIBE a cada minuto", "c5": "🔍 Verificação de código — acha falhas no código e conserta", "c6": "Os hackers fugiram!", "c7": "C.A.S. — a equipe que protege o TRIBE"}, "ar": {"vidH": "فيديو تعريفي", "c0": "هذا هو TRIBE. مساء هادئ آخر…", "c1": "أوه! ظهر المخترقون!", "c2": "🛡 درع TRIBE — يوقف هجمات الاختراق عند المدخل", "c3": "☑ لست مخترقًا — يصفّي الزوار المشبوهين", "c4": "🔭 الفحص الخارجي — يراقب TRIBE كل دقيقة", "c5": "🔍 فحص الكود — يجد الثغرات في الكود ويصلحها", "c6": "هرب المخترقون!", "c7": "C.A.S. — الفريق الذي يحمي TRIBE"}};
+  for (var cl in C) Object.assign(T[cl], C[cl]);
+  var CUES = [[0.8, 3.4], [4.2, 6.8], [7.8, 11.0], [11.8, 15.0], [16.4, 19.8], [20.6, 23.8], [24.4, 26.4], [27.4, 30.1]];
   var KEY = "cas.lang", lang, data = null;
   // 직접 고른 말 → 없으면 영어 (TRIBE 와 같은 규칙)
   try { lang = new URLSearchParams(location.search).get("lang") || localStorage.getItem(KEY); } catch (e) {}
   if (!T[lang]) lang = "en";
   function t(k, v) { var s = T[lang][k] || T.en[k] || ""; for (var x in v || {}) s = s.split("{" + x + "}").join(v[x]); return s; }
+  var vid = document.getElementById("vid"), cap = document.getElementById("cap");
+  function caption() {
+    var now = vid.currentTime, k = -1;
+    for (var i = 0; i < CUES.length; i++) if (now >= CUES[i][0] && now < CUES[i][1]) k = i;
+    cap.hidden = k < 0 || (vid.paused && now === 0);
+    if (k >= 0) cap.textContent = t("c" + k);
+  }
+  vid.addEventListener("timeupdate", caption); vid.addEventListener("seeked", caption);
   function draw() {
     document.documentElement.lang = lang; document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
     document.querySelectorAll("[data-t]").forEach(function (el) { el.textContent = t(el.dataset.t); });
     document.getElementById("lang").value = lang;
+    caption();
     var box = document.getElementById("status"), big = document.getElementById("big"), dot = document.getElementById("dot"), when = document.getElementById("when");
     if (!data) { box.className = "status wait"; dot.textContent = "⏳"; when.textContent = ""; if (data === false) big.textContent = t("wait"); return; }
     var ok = data.곳 > 0 && data.안전 === data.곳;
